@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shah Malik Welfare</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one calm ledger page. Header + tabs, then a summary strip, tiles, a monthly bar chart, and an admin grid of members x 12 months. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#13202c; --muted:#5a6b7b; --line:#dde3ea; --line-strong:#b9c4cf;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --accent-soft:#e6ecfd;
+  --paid:#14724a; --paid-bg:#e0f3e8; --due:#b42318; --due-bg:#fde8e6; --part:#8f5a00; --part-bg:#fcefd0;
+  --soon-bg:#eef1f5;
+  --font-display:"Space Grotesk","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1319; --surface:#151d26; --ink:#e7edf3; --muted:#92a2b1; --line:#25323f; --line-strong:#3a4a5a;
+    --accent:#7f9cff; --accent-ink:#0b1220; --accent-soft:#1b2745;
+    --paid:#5fd49b; --paid-bg:#12342a; --due:#ff9187; --due-bg:#3b1815; --part:#f1c15f; --part-bg:#3a2d10;
+    --soon-bg:#1b2530; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1319; --surface:#151d26; --ink:#e7edf3; --muted:#92a2b1; --line:#25323f; --line-strong:#3a4a5a;
+  --accent:#7f9cff; --accent-ink:#0b1220; --accent-soft:#1b2745;
+  --paid:#5fd49b; --paid-bg:#12342a; --due:#ff9187; --due-bg:#3b1815; --part:#f1c15f; --part-bg:#3a2d10;
+  --soon-bg:#1b2530; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.65rem;font-weight:700}
+h2{font-size:1.1rem;font-weight:600}
+.muted{color:var(--muted)}
+.tnum{font-variant-numeric:tabular-nums}
+.label{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+header.top .sub{margin:2px 0 0;color:var(--muted)}
+.brand-logo{display:block;width:170px;height:auto;max-height:170px;object-fit:contain}
+.brand{line-height:0}
+.yearbox{display:flex;align-items:center;gap:8px}
+select,input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;min-height:40px;max-width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{margin-bottom:12px}
+.formula{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0;overflow:hidden}
+.formula>div{padding:18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.formula>div+div{border-left:1px solid var(--line)}
+.formula .big{font-family:var(--font-display);font-size:1.7rem;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.formula .op{color:var(--muted);font-size:.9rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .num{font-family:var(--font-display);font-size:1.6rem;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.tile .note{color:var(--muted);font-size:.85rem}
+.tile.good .num{color:var(--paid)} .tile.bad .num{color:var(--due)}
+.meter{height:8px;background:var(--soon-bg);border-radius:99px;overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent);border-radius:99px}
+
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .exp{fill:var(--soon-bg);stroke:var(--line-strong);stroke-width:1}
+.chart .col{fill:var(--accent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line-strong)}
+
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.paid{background:var(--paid-bg);color:var(--paid)} .pill.due{background:var(--due-bg);color:var(--due)}
+.pill.part{background:var(--part-bg);color:var(--part)} .pill.soon{background:var(--soon-bg);color:var(--muted)}
+
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .nm{font-weight:600;overflow-wrap:anywhere}
+.row .mo{color:var(--muted);font-size:.88rem}
+.row .amt{font-weight:600;color:var(--due);text-align:right}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);padding:8px 12px;min-height:40px;font-weight:600}
+button:hover{background:var(--soon-bg)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.primary:hover{filter:brightness(1.08);background:var(--accent)}
+button.small{min-height:34px;padding:4px 10px;font-size:.85rem}
+button.danger{color:var(--due)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.78rem;color:var(--muted);font-weight:600}
+.switch{display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px}
+.switch input{width:18px;height:18px}
+
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.reg{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+.reg th,.reg td{padding:4px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.reg thead th{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface);padding:10px 4px}
+.reg th.nm,.reg td.nm{position:sticky;left:0;background:var(--surface);text-align:left;padding:4px 12px;min-width:150px;max-width:190px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line);z-index:1}
+.reg tfoot td{font-weight:700;background:var(--surface);border-bottom:0}
+.reg td.tot{padding:4px 10px;font-weight:600}
+.reg td.tot.bad{color:var(--due)}
+.cell{width:44px;min-height:36px;padding:2px;border-radius:7px;border:1px solid transparent;font-size:.8rem;font-weight:600;background:transparent}
+.cell.paid{background:var(--paid-bg);color:var(--paid)}
+.cell.due{background:var(--due-bg);color:var(--due)}
+.cell.part{background:var(--part-bg);color:var(--part)}
+.cell.soon{background:var(--soon-bg);color:var(--muted)}
+.cell[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.entry{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:14px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:10px;margin-bottom:12px}
+.entry .who{flex:1 1 200px;font-weight:600}
+
+.mgr{display:flex;flex-direction:column;gap:8px}
+.mgr .mrow{display:grid;grid-template-columns:2.2rem minmax(0,1.6fr) minmax(0,1.1fr) minmax(0,1.7fr) auto;gap:8px;align-items:center}
+.mgr .idx{color:var(--muted);font-variant-numeric:tabular-nums}
+
+.ledger{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lm{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.lm b{font-family:var(--font-display);font-size:1.05rem}
+.banner{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soon-bg)}
+.banner.bad{background:var(--due-bg);border-color:transparent;color:var(--due)}
+.banner.good{background:var(--paid-bg);border-color:transparent;color:var(--paid)}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-family:var(--font-display);font-size:1.15rem;margin-bottom:6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100vw - 32px);z-index:20}
+
+header.top .right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.login{max-width:400px;margin:12px auto;display:flex;flex-direction:column;gap:12px}
+.login .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.login .msg{min-height:1.4em;font-size:.9rem}
+.login .msg.err{color:var(--due)} .login .msg.okm{color:var(--paid)}
+/* Shah Malik welfare dashboard theme */
+:root{
+  --bg:#09172f; --surface:#102746; --ink:#f4f7ff; --muted:#98a8bd; --line:#29415d;
+  --accent:#ff9800; --accent-ink:#1a1200; --accent-soft:#172d49;
+  --paid:#3ae2ac; --paid-bg:#123b3a; --due:#ff6f7b; --due-bg:#482531; --part:#ffc15d; --part-bg:#493718;
+  --soon-bg:#172f4d; color-scheme:dark;
+}
+body{min-height:100vh;padding:0;background:
+  radial-gradient(900px 420px at 105% 0%,rgba(37,87,154,.32),transparent 55%),
+  radial-gradient(700px 360px at -12% 115%,rgba(20,84,150,.18),transparent 58%),
+  linear-gradient(135deg,#09172f 0%,#0d2040 100%)}
+.wrap{max-width:1068px;padding:24px 16px 42px;gap:14px}
+header.top{min-height:98px;align-items:center;border-bottom:1px solid rgba(117,150,190,.12);padding-bottom:12px}
+header.top>div:first-child{display:flex;align-items:center;gap:10px}
+.brand h1,.brand-logo{height:82px}
+.brand-logo{width:154px;max-height:82px;object-fit:contain}
+header.top .sub{margin:0 0 0 2px;color:#a8b6c8;font-size:.82rem}
+.yearbox{border:1px solid #2a4a6b;background:rgba(18,43,74,.78);border-radius:7px;padding:3px 7px}
+.yearbox select{border:0;background:transparent;color:#eef5ff;height:34px;min-height:34px;padding:4px 26px 4px 8px}
+.yearbox .label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+#signout{border-color:#ff9c18;color:#ff9c18;background:transparent;border-radius:7px}
+#signout:hover{background:#ff9c18;color:#1a1200}
+nav.tabs{border-bottom:1px solid #29415d;gap:8px;margin-top:-2px}
+nav.tabs a{height:50px;display:inline-flex;align-items:center;padding:0 18px;border:0;border-radius:10px 10px 0 0;color:#aebbd0;font-size:.95rem}
+nav.tabs a[aria-current=page]{color:#fff;background:linear-gradient(135deg,#f69a0a,#ffb11b);box-shadow:0 8px 22px rgba(255,152,0,.12)}
+.formula,.tiles,.card{position:relative}
+.formula{border:0;gap:16px;overflow:visible}
+.formula>div,.tile{border:1px solid rgba(138,173,215,.18);background:
+  radial-gradient(240px 140px at 100% 100%,rgba(255,167,50,.16),transparent 58%),
+  linear-gradient(135deg,rgba(35,51,72,.95),rgba(18,49,86,.95));border-radius:12px;min-height:102px}
+.formula>div+div{border-left:1px solid rgba(138,173,215,.18)}
+.formula .big,.tile .num{color:#fff}
+.formula .op,.tile .note,.formula .label,.tile .label{color:#aabbd0}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.tile{min-height:98px;padding:15px 16px}
+.tile.good{background:radial-gradient(180px 100px at 100% 100%,rgba(45,196,160,.22),transparent 65%),linear-gradient(135deg,#163447,#153150)}
+.tile.bad{background:radial-gradient(180px 100px at 100% 100%,rgba(255,84,103,.18),transparent 65%),linear-gradient(135deg,#30243b,#172b48)}
+.tile.good .num{color:#40dfa8}.tile.bad .num{color:#ff6978}
+.card{border:1px solid rgba(115,156,205,.22);background:linear-gradient(145deg,rgba(29,59,91,.95),rgba(13,31,57,.98));border-radius:12px}
+.card h2{color:#fff}
+.gridwrap{border:1px solid #2b4967}
+.gridwrap,.gridwrap table{background:#10243e}
+.reg th.nm,.reg td.nm,.reg tfoot td{background:#10243e;color:#c7d3e3}
+.chart .grid{stroke:#294663}.chart text{fill:#aebbd0}.chart .exp{fill:#18314f}.chart .col{fill:#4da3df}
+.row{border-top-color:#29415d}
+.banner,.ledger .lm,.entry{background:#17314f;border-color:#294865}
+.banner.bad{background:#482531}.banner.good{background:#123b3a}
+.empty{color:#98a8bd}.empty b{color:#fff}
+.mgr input,.field input,.field select,.login input,select,input[type=text],input[type=number]{background:#0d2038;border-color:#35516e;color:#eef5ff}
+button{background:#17324f;border-color:#3c5a78;color:#eef5ff}
+button.primary{background:#f79a09;border-color:#f79a09;color:#171100}
+.pill.paid{background:#123b3a;color:#3ae2ac}.pill.due{background:#482531;color:#ff7a84}
+.pill.part{background:#493718;color:#ffc15d}.pill.soon{background:#1b3553;color:#aebbd0}
+.payment-box{display:flex;align-items:center;gap:18px;margin-top:12px}
+.payment-box img{width:150px;height:150px;object-fit:contain;border-radius:10px;background:#fff;padding:8px;border:1px solid #345170}
+.payment-details{display:flex;flex-direction:column;gap:6px}
+.payment-details strong{font-size:1.05rem;color:#fff}
+@media (max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.formula{gap:8px}}
+@media (max-width:640px){
+  .formula{grid-template-columns:1fr}
+  .formula>div+div{border-left:0;border-top:1px solid var(--line)}
+  .row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+  .row .mo{grid-column:1 / -1;grid-row:2}
+  .mgr .mrow{grid-template-columns:minmax(0,1fr) auto}
+  .mgr .idx{display:none}
+  .mgr .mrow input:nth-of-type(n+2){grid-column:1 / -1}
+  h1{font-size:1.4rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <header class="top">
+    <div class="brand">
+      <h1 id="orgname" class="brand"><img class="brand-logo" src="shah-malik-welfare-logo.png" alt="Shah Malik Welfare"></h1>
+      <p class="sub">Present By Eng Tahir Relay</p>
+    </div>
+    <div class="right">
+      <div class="yearbox" id="yearbox"><label class="label" for="yearsel">Year</label><select id="yearsel"></select></div>
+      <button id="signout" class="small" hidden>Sign out</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  <div id="note" class="banner" hidden></div>
+  <main id="app"><div class="empty"><b>Loading data</b>Please wait a moment.</div></main>
+</div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ---------- configuration: paste your own values (Supabase > Project Settings > API) ---------- */
+const SUPABASE_URL='https://rgokcmublgxhhuipczhk.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_LWU7nR0ArNxMDg2JgRR2aQ_V1Xqy9UG';   // the anon (public) key only; never the service_role key
+const CONFIGURED=!/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY);
+const sb=CONFIGURED?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const FULLM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const NOW=new Date(), NOWY=NOW.getFullYear(), NOWM=NOW.getMonth()+1;
+const S={user:null,isAdmin:false,settings:{fee:500,year:NOWY,org:'Fee Register',account:'0000-0000-0000-0000',accountTitle:'Shah Malik Welfare',provider:'Easypaisa',qr:'dummy-payment-qr.svg'},members:[],pay:{},year:null,
+  tab:'dashboard',partial:false,sel:null,me:null,loaded:{s:false,m:false,p:false},dirty:false,delArm:null};
+const fmt=n=>'Rs '+Math.round(n).toLocaleString('en-US');
+const fmtK=n=>n>=1000?(Math.round(n/100)/10)+'k':String(Math.round(n));
+const curYear=()=>S.year||S.settings.year||NOWY;
+const cmOf=y=>y<NOWY?12:(y===NOWY?NOWM:0);
+
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const k in (props||{})){const v=props[k];
+    if(k==='class')e.className=v; else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v===true)e.setAttribute(k,''); else if(v!==false&&v!=null)e.setAttribute(k,v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return e;
+}
+let toastT=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600);}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- numbers ---------- */
+function paidOf(mid,y,m){const d=S.pay[mid+'_'+y];return (d&&d.paid&&Number(d.paid[m]))||0;}
+function statusOf(p,fee,m,cm){if(fee>0&&p>=fee)return 'paid';if(p>0)return 'part';return m<=cm?'due':'soon';}
+function allocationOf(mid,y,fee,cm){
+  const allocated=Array(12).fill(0);
+  let credit=0;
+  for(let m=1;m<=12;m++){
+    if(m>cm)break;
+    const available=Math.max(0,paidOf(mid,y,m))+credit;
+    allocated[m-1]=Math.min(Math.max(0,fee),available);
+    credit=Math.max(0,available-allocated[m-1]);
+  }
+  return allocated;
+}
+function stats(y){
+  const n=S.members.length, fee=Number(S.settings.fee)||0, cm=cmOf(y);
+  const col=Array(12).fill(0), exp=Array(12).fill(0), rows=[];
+  let collected=0,dues=0;
+  for(const mem of S.members){
+    let tp=0,td=0,dm=[];
+    const allocated=allocationOf(mem.id,y,fee,cm);
+    for(let m=1;m<=12;m++){
+      const p=paidOf(mem.id,y,m); col[m-1]+=p; tp+=p;
+      if(m<=cm){const short=Math.max(0,fee-allocated[m-1]); if(short>0){td+=short;dm.push(MONTHS[m-1]);}}
+    }
+    collected+=tp;dues+=td;rows.push({mem,paid:tp,dues:td,dueMonths:dm});
+  }
+  for(let m=1;m<=12;m++)exp[m-1]=m<=cm?n*fee:0;
+  const expectedSoFar=n*fee*cm, tm=Math.max(1,cm);
+  return{n,fee,cm,tm,col,exp,rows,collected,dues,monthly:n*fee,yearly:n*fee*12,expectedSoFar,
+    rate:expectedSoFar>0?Math.min(100,Math.round(((expectedSoFar-dues)/expectedSoFar)*100)):0,thisCol:col[tm-1],thisExp:n*fee};
+}
+
+/* ---------- data (Supabase) ---------- */
+async function ok(q){const r=await q;if(r.error)throw r.error;return r.data;}
+const chain={};
+function enqueue(key,fn){
+  const p=(chain[key]||Promise.resolve()).then(fn).catch(e=>{toast('Could not save: '+((e&&e.message)||'please try again'));loadAll();});
+  chain[key]=p;return p;
+}
+function setPaid(mid,m,amount){
+  const y=curYear(), id=mid+'_'+y;
+  const paid=Object.assign({},(S.pay[id]&&S.pay[id].paid)||{});   // optimistic local update
+  if(amount>0)paid[m]=amount; else delete paid[m];
+  S.pay[id]={memberId:mid,year:y,paid};schedule();
+  return enqueue(id+'_'+m,()=>amount>0
+    ?ok(sb.from('payments').upsert({member_id:mid,year:y,month:m,amount},{onConflict:'member_id,year,month'}))
+    :ok(sb.from('payments').delete().match({member_id:mid,year:y,month:m})));
+}
+function saveSettings(fee,org,account,accountTitle,provider,qr){
+  S.settings.fee=fee;S.settings.org=org;S.settings.account=account;S.settings.accountTitle=accountTitle;S.settings.provider=provider;S.settings.qr=qr;schedule();
+  return enqueue('settings',async()=>{
+    try{
+      return await ok(sb.from('settings').update({monthly_fee:fee,org,account_number:account,account_title:accountTitle,account_provider:provider,qr_url:qr}).eq('id',1));
+    }catch(e){
+      if(e&&(/account_number|account_title|account_provider|qr_url/.test(e.message||'')||e.code==='PGRST204')){
+        return await ok(sb.from('settings').update({monthly_fee:fee,org}).eq('id',1));
+      }
+      throw e;
+    }
+  });
+}
+function saveMember(mem,name,phone,email){
+  Object.assign(mem,{name,phone,email});schedule();
+  return enqueue('m_'+mem.id,()=>ok(sb.from('members').update({name,phone,email:email||null}).eq('id',mem.id)));
+}
+async function addMember(){
+  const next=S.members.reduce((a,x)=>Math.max(a,x.order),0)+1;
+  await enqueue('add',()=>ok(sb.from('members').insert({name:'New member',sort_order:next})));
+  await loadAll();
+}
+async function delMember(mem){
+  await enqueue('m_'+mem.id,()=>ok(sb.from('members').delete().eq('id',mem.id)));
+  await loadAll();
+}
+async function fetchPayments(){   // Supabase returns at most 1000 rows per request, so page through
+  let all=[],from=0;
+  for(;;){
+    const r=await sb.from('payments').select('member_id,year,month,amount')
+      .order('year').order('month').order('member_id').range(from,from+999);
+    if(r.error)return{error:r.error};
+    all=all.concat(r.data);
+    if(r.data.length<1000)break;
+    from+=1000;
+  }
+  return{data:all};
+}
+async function loadAll(){
+  const note=document.getElementById('note');
+  const [s,m,p]=await Promise.all([
+    sb.from('settings').select('*').eq('id',1).maybeSingle(),
+    sb.from('members').select('*').order('sort_order').order('created_at'),
+    fetchPayments()]);
+  const err=s.error||m.error||p.error;
+  if(err){note.textContent='Could not load data: '+err.message;note.hidden=false;}else{note.hidden=true;}
+  if(s.data)S.settings={fee:Number(s.data.monthly_fee)||0,year:NOWY,org:s.data.org||'Fee Register',account:s.data.account_number||'0000-0000-0000-0000',accountTitle:s.data.account_title||'Shah Malik Welfare',provider:s.data.account_provider||'Easypaisa',qr:s.data.qr_url||'dummy-payment-qr.svg'};
+  S.members=(m.data||[]).map(x=>({id:x.id,name:String(x.name||'Member'),phone:String(x.phone||''),email:String(x.email||''),order:Number(x.sort_order)||0}));
+  const pay={};
+  (p.data||[]).forEach(r=>{const k=r.member_id+'_'+r.year;(pay[k]=pay[k]||{memberId:r.member_id,year:r.year,paid:{}}).paid[r.month]=Number(r.amount)||0;});
+  S.pay=pay;
+  if(!S.isAdmin)S.me=S.members[0]?S.members[0].id:null;   // RLS returns only the member's own row
+  S.loaded={s:true,m:true,p:true};
+  schedule();
+}
+
+/* ---------- chart ---------- */
+function chartSVG(st){
+  const W=720,H=250,L=46,R=8,T=14,B=26, iw=W-L-R, ih=H-T-B, bw=iw/12;
+  const max=Math.max(st.monthly,...st.col,1);
+  const y=v=>T+ih-(v/max)*ih;
+  let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Collection by month">';
+  [0,.5,1].forEach(f=>{const v=max*f,yy=y(v);s+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-6)+'" y="'+(yy+4)+'" text-anchor="end">'+fmtK(v)+'</text>';});
+  for(let i=0;i<12;i++){
+    const x=L+i*bw+bw*.18,w=bw*.64;
+    if(st.exp[i]>0)s+='<rect class="exp" x="'+x+'" y="'+y(st.exp[i])+'" width="'+w+'" height="'+(T+ih-y(st.exp[i]))+'" rx="3"/>';
+    if(st.col[i]>0)s+='<rect class="col" x="'+x+'" y="'+y(st.col[i])+'" width="'+w+'" height="'+(T+ih-y(st.col[i]))+'" rx="3"/>';
+    s+='<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle">'+MONTHS[i]+'</text>';
+  }
+  return s+'</svg>';
+}
+
+/* ---------- views ---------- */
+function dashboardView(st){
+  const y=curYear(), out=[];
+  out.push(h('section',{class:'card formula','aria-label':'Summary'},
+    h('div',{},h('span',{class:'label'},'Monthly fee'),h('span',{class:'big tnum'},fmt(st.fee)),h('span',{class:'op'},'per member')),
+    h('div',{},h('span',{class:'label'},'Monthly collection ('+st.n+' members)'),h('span',{class:'big tnum'},fmt(st.monthly)),h('span',{class:'op'},fmt(st.fee)+' × '+st.n+' members')),
+    h('div',{},h('span',{class:'label'},'Yearly collection ('+y+')'),h('span',{class:'big tnum'},fmt(st.yearly)),h('span',{class:'op'},fmt(st.monthly)+' × 12 months'))));
+  out.push(h('div',{class:'tiles'},
+    h('div',{class:'tile good'},h('span',{class:'label'},'Collected so far'),h('span',{class:'num tnum'},fmt(st.collected)),h('span',{class:'note'},y+' total received')),
+    h('div',{class:'tile '+(st.dues>0?'bad':'good')},h('span',{class:'label'},'Dues'+(st.cm>0?' (up to '+MONTHS[st.cm-1]+')':'')),h('span',{class:'num tnum'},fmt(st.dues)),
+      h('span',{class:'note'},st.expectedSoFar>0?'of '+fmt(st.expectedSoFar)+' expected':'No month has started this year')),
+    h('div',{class:'tile'},h('span',{class:'label'},FULLM[st.tm-1]+' collection'),h('span',{class:'num tnum'},fmt(st.thisCol)),h('span',{class:'note'},'of '+fmt(st.thisExp)+' expected')),
+    h('div',{class:'tile'},h('span',{class:'label'},'Collection rate'),h('span',{class:'num tnum'},st.rate+'%'),
+      h('div',{class:'meter',role:'img','aria-label':st.rate+' percent'},h('i',{style:'width:'+st.rate+'%'})))));
+  const chartHost=h('div');chartHost.innerHTML=chartSVG(st);
+  out.push(h('section',{class:'card'},h('h2',{},'Collection by month'),chartHost,
+    h('div',{class:'legend'},h('span',{},h('i',{class:'sw',style:'background:var(--accent)'}),'Collected'),h('span',{},h('i',{class:'sw',style:'background:var(--soon-bg)'}),'Expected (fee × members)'))));
+  if(S.isAdmin){
+    const dl=st.rows.filter(r=>r.dues>0).sort((a,b)=>b.dues-a.dues);
+    const body=dl.length?h('div',{class:'rows'},dl.map(r=>h('div',{class:'row'},
+      h('span',{class:'nm'},r.mem.name),
+      h('span',{class:'mo'},r.dueMonths.join(', ')),
+      h('span',{class:'amt tnum'},fmt(r.dues)),
+      h('button',{class:'small',onclick:()=>copyReminder(r,y)},'Copy reminder')))):
+      h('div',{class:'empty'},h('b',{},'No dues'),'All members have paid'+(st.cm>0?' up to '+MONTHS[st.cm-1]:'')+'.');
+    out.push(h('section',{class:'card'},h('h2',{},'Members with dues ('+dl.length+')'),body));
+  }
+  return out;
+}
+function copyReminder(r,y){
+  const txt='Hello '+r.mem.name+', your fee for '+r.dueMonths.join(', ')+' '+y+' is due. Total due: '+fmt(r.dues)+'. Payment: '+(S.settings.provider||'Easypaisa')+'. Account title: '+(S.settings.accountTitle||'Shah Malik Welfare')+'. Account number: '+(S.settings.account||'0000-0000-0000-0000')+'. Please pay at your earliest convenience. Thank you.';
+  const fallback=()=>{const ta=h('textarea',{style:'position:fixed;opacity:0;left:0;top:0'});ta.value=txt;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Message copied':'Could not copy');};
+  try{navigator.clipboard.writeText(txt).then(()=>toast('Message copied'),fallback);}catch(e){fallback();}
+}
+
+function registerView(st){
+  const y=curYear(), out=[];
+  const feeIn=h('input',{type:'number',id:'feein',min:'0',step:'50',value:String(st.fee),'data-keep':'1'});
+  const orgIn=h('input',{type:'text',id:'orgin',maxlength:'60',value:S.settings.org||'','data-keep':'1'});
+  const accountIn=h('input',{type:'text',id:'accountin',maxlength:'80',value:S.settings.account||'0000-0000-0000-0000','data-keep':'1'});
+  const accountTitleIn=h('input',{type:'text',id:'accounttitlein',maxlength:'80',value:S.settings.accountTitle||'Shah Malik Welfare','data-keep':'1'});
+  const providerIn=h('select',{id:'providerin','data-keep':'1'},
+    h('option',{value:'Easypaisa',selected:(S.settings.provider||'Easypaisa')==='Easypaisa'},'Easypaisa'),
+    h('option',{value:'Meezan',selected:S.settings.provider==='Meezan'},'Meezan'),
+    h('option',{value:'JazzCash',selected:S.settings.provider==='JazzCash'},'JazzCash'),
+    h('option',{value:'Bank',selected:S.settings.provider==='Bank'},'Bank'));
+  const qrIn=h('input',{type:'text',id:'qrin',maxlength:'500',value:S.settings.qr||'dummy-payment-qr.svg','placeholder':'QR image URL or local file','data-keep':'1'});
+  out.push(h('section',{class:'card'},h('h2',{},'Settings'),
+    h('div',{class:'toolbar'},
+      h('div',{class:'field'},h('label',{for:'feein'},'Monthly fee (Rs)'),feeIn),
+      h('div',{class:'field'},h('label',{for:'orgin'},'Name'),orgIn),
+      h('div',{class:'field'},h('label',{for:'providerin'},'Payment provider'),providerIn),
+      h('div',{class:'field'},h('label',{for:'accounttitlein'},'Account title'),accountTitleIn),
+      h('div',{class:'field'},h('label',{for:'accountin'},'Payment account number'),accountIn),
+      h('div',{class:'field'},h('label',{for:'qrin'},'QR image URL'),qrIn),
+      h('button',{class:'primary',onclick:()=>{const f=Math.max(0,Math.round(Number(feeIn.value)||0));const account=accountIn.value.trim()||'0000-0000-0000-0000';const accountTitle=accountTitleIn.value.trim()||'Shah Malik Welfare';const provider=providerIn.value||'Easypaisa';const qr=qrIn.value.trim()||'dummy-payment-qr.svg';saveSettings(f,orgIn.value.trim()||'Fee Register',account,accountTitle,provider,qr).then(()=>toast('Settings saved'));}},'Save'))));
+  const sel=S.sel&&S.members.find(m=>m.id===S.sel.mid)?S.sel:null;
+  const card=h('section',{class:'card'},h('h2',{},'Fee register '+y));
+  card.append(h('div',{class:'toolbar',style:'margin-bottom:12px'},
+    h('label',{class:'switch'},h('input',{type:'checkbox',id:'partial',checked:S.partial,onchange:e=>{S.partial=e.target.checked;S.sel=null;render();}}),'Enter a partial amount'),
+    h('span',{class:'muted'},S.partial?'Click any month, then enter the amount.':'Click a month to mark it fully paid or unpaid.')));
+  if(sel){
+    const mem=S.members.find(m=>m.id===sel.mid), cur=paidOf(mem.id,y,sel.m);
+    const amt=h('input',{type:'number',id:'amt',min:'0',step:'50',value:String(cur||st.fee),'data-keep':'1'});
+    const done=()=>{S.sel=null;render();};
+    card.append(h('div',{class:'entry'},
+      h('div',{class:'who'},mem.name+' · '+FULLM[sel.m-1]+' '+y,h('div',{class:'muted',style:'font-weight:400'},'Fee '+fmt(st.fee))),
+      h('div',{class:'field'},h('label',{for:'amt'},'Amount paid (Rs)'),amt),
+      h('button',{class:'primary',onclick:()=>{setPaid(mem.id,sel.m,Math.max(0,Math.round(Number(amt.value)||0)));done();}},'Save'),
+      h('button',{onclick:()=>{setPaid(mem.id,sel.m,st.fee);done();}},'Full '+fmt(st.fee)),
+      h('button',{class:'danger',onclick:()=>{setPaid(mem.id,sel.m,0);done();}},'Clear'),
+      h('button',{onclick:done},'Close')));
+  }
+  const thead=h('thead',{},h('tr',{},h('th',{class:'nm',scope:'col'},'Member'),MONTHS.map(m=>h('th',{scope:'col'},m)),h('th',{scope:'col'},'Paid'),h('th',{scope:'col'},'Due')));
+  const tbody=h('tbody',{},st.rows.map(r=>h('tr',{},
+    h('td',{class:'nm',title:r.mem.name},r.mem.name),
+    MONTHS.map((mn,i)=>{const m=i+1,p=paidOf(r.mem.id,y,m),allocated=allocationOf(r.mem.id,y,st.fee,st.cm)[m-1],s=statusOf(allocated,st.fee,m,st.cm);
+      const lbl=s==='paid'?'✓':(s==='part'?fmtK(allocated):(s==='due'?'–':''));
+      return h('td',{},h('button',{class:'cell '+s,'aria-pressed':sel&&sel.mid===r.mem.id&&sel.m===m?'true':'false','aria-label':r.mem.name+', '+FULLM[i]+', '+({paid:'paid',part:'partial '+allocated,due:'due',soon:'upcoming'})[s],title:p>0?fmt(p)+' entered':'',
+        onclick:()=>{ if(S.partial){S.sel={mid:r.mem.id,m};render();setTimeout(()=>{const a=document.getElementById('amt');if(a){a.focus();a.select();}},0);} else {setPaid(r.mem.id,m,p>=st.fee&&st.fee>0?0:st.fee);} }},lbl));}),
+    h('td',{class:'tot'},fmt(r.paid)),h('td',{class:'tot '+(r.dues>0?'bad':'')},fmt(r.dues)))));
+  const tfoot=h('tfoot',{},h('tr',{},h('td',{class:'nm'},'Total'),st.col.map(v=>h('td',{},v>0?fmtK(v):'–')),h('td',{class:'tot'},fmt(st.collected)),h('td',{class:'tot'},fmt(st.dues))));
+  card.append(h('div',{class:'gridwrap'},h('table',{class:'reg'},thead,tbody,tfoot)));
+  card.append(h('div',{class:'legend'},
+    h('span',{},h('i',{class:'sw',style:'background:var(--paid-bg)'}),'Paid'),
+    h('span',{},h('i',{class:'sw',style:'background:var(--part-bg)'}),'Partial'),
+    h('span',{},h('i',{class:'sw',style:'background:var(--due-bg)'}),'Due'),
+    h('span',{},h('i',{class:'sw',style:'background:var(--soon-bg)'}),'Upcoming month')));
+  out.push(card);
+  const mgr=h('div',{class:'mgr'});
+  S.members.forEach((mem,i)=>{
+    const nm=h('input',{type:'text',maxlength:'60',value:mem.name,'aria-label':'Name '+(i+1),'data-keep':'1'});
+    const ph=h('input',{type:'text',maxlength:'30',value:mem.phone||'',placeholder:'Phone (optional)','aria-label':'Phone '+(i+1),'data-keep':'1'});
+    const em=h('input',{type:'text',maxlength:'120',value:mem.email||'',placeholder:'Login email','aria-label':'Email '+(i+1),'data-keep':'1'});
+    const commit=()=>{const n=nm.value.trim()||mem.name,p=ph.value.trim(),e=em.value.trim().toLowerCase();if(n!==mem.name||p!==(mem.phone||'')||e!==(mem.email||''))saveMember(mem,n,p,e);};
+    nm.addEventListener('change',commit);ph.addEventListener('change',commit);em.addEventListener('change',commit);
+    const armed=S.delArm===mem.id;
+    mgr.append(h('div',{class:'mrow'},h('span',{class:'idx'},String(i+1)),nm,ph,em,
+      h('button',{class:'small danger',onclick:()=>{if(armed){S.delArm=null;delMember(mem);}else{S.delArm=mem.id;render();}}},armed?'Confirm remove?':'Remove')));
+  });
+  out.push(h('section',{class:'card'},h('h2',{},'Members ('+S.members.length+')'),
+    h('p',{class:'muted',style:'margin:0 0 12px'},'Edit a name, phone or email, then click outside to save. A member signs in with the email saved here and sees only their own record.'),mgr,
+    h('div',{style:'margin-top:12px'},h('button',{class:'primary',onclick:addMember},'+ Add member'))));
+  return out;
+}
+
+function myView(st){
+  const y=curYear();
+  const opts=S.members.map(m=>h('option',{value:m.id,selected:m.id===S.me},m.name));
+  const pick=h('select',{id:'mepick','aria-label':'Choose your name','data-keep':'1',onchange:e=>{S.me=e.target.value||null;lsSet('feeMe',S.me||'');render();}},h('option',{value:''},'Choose your name'),opts);
+  const out=[h('section',{class:'card'},h('h2',{},'My fee'),S.isAdmin?h('div',{class:'field',style:'max-width:360px'},h('label',{for:'mepick'},'Member'),pick):null)];
+  const mem=S.members.find(m=>m.id===S.me);
+  if(!mem){out.push(h('div',{class:'empty'},h('b',{},'Choose your name'),'Then you will see your fee record for every month.'));return out;}
+  const r=st.rows.find(x=>x.mem.id===mem.id)||{paid:0,dues:0,dueMonths:[]};
+  out.push(r.dues>0?h('div',{class:'banner bad'},mem.name+', your fee for '+r.dueMonths.join(', ')+' is due. Total due: '+fmt(r.dues)+'.'):
+    h('div',{class:'banner good'},mem.name+', thank you. All your fees are paid'+(st.cm>0?' up to '+MONTHS[st.cm-1]:'')+'.'));
+  out.push(h('div',{class:'tiles'},
+    h('div',{class:'tile'},h('span',{class:'label'},'Monthly fee'),h('span',{class:'num tnum'},fmt(st.fee))),
+    h('div',{class:'tile good'},h('span',{class:'label'},y+' paid'),h('span',{class:'num tnum'},fmt(r.paid))),
+    h('div',{class:'tile '+(r.dues>0?'bad':'good')},h('span',{class:'label'},'Due'),h('span',{class:'num tnum'},fmt(r.dues)))));
+  if(r.dues>0){
+    const qr=S.settings.qr||'dummy-payment-qr.svg';
+    out.push(h('section',{class:'card'},h('h2',{},'Payment details'),
+      h('div',{class:'payment-box'},
+        h('img',{src:qr,alt:'Payment QR code'}),
+        h('div',{class:'payment-details'},
+          h('span',{class:'label'},(S.settings.provider||'Easypaisa')+' payment'),
+          h('strong',{},S.settings.accountTitle||'Shah Malik Welfare'),
+          h('span',{class:'label'},'Account number'),
+          h('strong',{class:'tnum'},S.settings.account||'0000-0000-0000-0000'),
+          h('span',{class:'muted'},'Scan the QR code or pay to the account number above.')))));
+  }
+  const led=h('div',{class:'ledger'});
+  const allocated=allocationOf(mem.id,y,st.fee,st.cm);
+  for(let m=1;m<=12;m++){const p=paidOf(mem.id,y,m),ap=allocated[m-1],s=statusOf(ap,st.fee,m,st.cm);
+    led.append(h('div',{class:'lm'},h('b',{},FULLM[m-1]),
+      h('span',{class:'pill '+s},({paid:'Paid',part:'Partially paid',due:'Due',soon:'Upcoming'})[s]),
+      h('span',{class:'tnum muted'},ap>0?(p>ap?fmt(p)+' entered · '+fmt(ap)+' applied':fmt(ap)+' applied'):(m<=st.cm?fmt(st.fee)+' due':fmt(st.fee)+' per month'))));}
+  out.push(h('section',{class:'card'},h('h2',{},'Month-by-month record '+y),led));
+  return out;
+}
+
+/* ---------- shell ---------- */
+function tabsList(){if(!S.isAdmin)return[['my-fee','My fee']];return[['dashboard','Dashboard'],['register','Register'],['my-fee','My fee']];}
+function render(){
+  S.dirty=false;
+  document.getElementById('yearbox').hidden=!S.user;document.getElementById('signout').hidden=!S.user;document.getElementById('tabs').hidden=!S.user;
+  const ys=document.getElementById('yearsel'),y=curYear();
+  if(ys.dataset.y!==String(y)||!ys.options.length){ys.textContent='';for(let v=NOWY-2;v<=NOWY+1;v++)ys.append(h('option',{value:String(v),selected:v===y},String(v)));ys.dataset.y=String(y);}
+  const tabs=tabsList();if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
+  const nav=document.getElementById('tabs');nav.textContent='';
+  tabs.forEach(t=>nav.append(h('a',{href:'#'+t[0],'aria-current':S.tab===t[0]?'page':false},t[1])));
+  const app=document.getElementById('app');app.textContent='';
+  if(!CONFIGURED){app.append(h('div',{class:'empty'},h('b',{},'Setup needed'),'Add your Supabase URL and anon key at the top of this file (see SUPABASE_URL).'));return;}
+  if(!S.user){app.append(loginView());return;}
+  if(!(S.loaded.s&&S.loaded.m&&S.loaded.p)){app.append(h('div',{class:'empty'},h('b',{},'Loading data'),'Please wait a moment.'));return;}
+  if(!S.members.length){app.append(h('div',{class:'empty'},h('b',{},'No members yet'),S.isAdmin?'Go to the Register tab to add members.':'No member record matches your email. Ask the admin to add this email to your member record.'));
+    if(S.isAdmin&&S.tab!=='register')app.append(h('div',{style:'text-align:center'},h('a',{href:'#register'},'Open Register')));
+    if(S.isAdmin&&S.tab==='register')app.append(...registerView(stats(y)));
+    return;}
+  const st=stats(y);
+  const v=S.tab==='register'?registerView(st):(S.tab==='my-fee'?myView(st):dashboardView(st));
+  app.append(...v);
+}
+function schedule(){
+  const a=document.activeElement;
+  if(a&&a.getAttribute&&a.getAttribute('data-keep')&&document.getElementById('app').contains(a)){S.dirty=true;return;}
+  render();
+}
+function route(){const t=(location.hash||'').slice(1);S.tab=['dashboard','register','my-fee'].includes(t)?t:'dashboard';S.sel=null;render();}
+window.addEventListener('hashchange',route);
+document.addEventListener('focusout',()=>{if(S.dirty)setTimeout(()=>{const a=document.activeElement;if(!(a&&a.getAttribute&&a.getAttribute('data-keep')))render();},0);});
+document.getElementById('yearsel').addEventListener('change',e=>{S.year=Number(e.target.value);S.sel=null;render();});
+
+/* ---------- auth ---------- */
+function loginView(){
+  const email=h('input',{type:'text',id:'em',autocomplete:'username',inputmode:'email',placeholder:'you@example.com'});
+  const pw=h('input',{type:'password',id:'pw',autocomplete:'current-password',minlength:'6'});
+  const msg=h('div',{class:'msg',role:'status'});
+  const say=(t,cls)=>{msg.textContent=t;msg.className='msg '+(cls||'');};
+  const go=async mode=>{
+    const e=email.value.trim().toLowerCase(),p=pw.value;
+    if(!e||p.length<6){say('Enter your email and a password of at least 6 characters.','err');return;}
+    say('Please wait…');
+    const r=mode==='in'?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p});
+    if(r.error){
+      const text=String(r.error.message||'').toLowerCase();
+      if(text.includes('email rate limit')){
+        say('Too many signup emails were sent. Please wait 5–10 minutes, then try again or use Sign in if the account already exists.','err');
+      }else if(text.includes('email already')||text.includes('already been registered')){
+        say('This account already exists. Use Sign in or reset the password.','err');
+      }else{
+        say(r.error.message,'err');
+      }
+      return;
+    }
+    if(mode==='up'&&!r.data.session)say('Account created. Check your email and confirm it, then sign in.','okm');
+  };
+  const form=h('form',{class:'card login',onsubmit:ev=>{ev.preventDefault();go('in');}},
+    h('h2',{},'Sign in'),
+    h('div',{class:'field'},h('label',{for:'em'},'Email'),email),
+    h('div',{class:'field'},h('label',{for:'pw'},'Password'),pw),
+    h('div',{class:'btnrow'},h('button',{class:'primary',type:'submit'},'Sign in'),h('button',{type:'button',onclick:()=>go('up')},'Create account')),
+    msg,
+    h('p',{class:'muted',style:'margin:0;font-size:.85rem'},'Members: use the email the admin saved for you. First time? Create an account, confirm your email, then sign in.'));
+  return form;
+}
+function resetState(){S.user=null;S.isAdmin=false;S.members=[];S.pay={};S.loaded={s:false,m:false,p:false};S.sel=null;}
+async function enter(session){
+  if(!session){resetState();render();return;}
+  S.user=session.user;
+  const a=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  S.isAdmin=!!a.data;
+  render();
+  await loadAll();
+  route();
+}
+document.getElementById('signout').addEventListener('click',()=>{sb.auth.signOut();});
+
+(async function start(){
+  S.me=lsGet('feeMe')||null;
+  route();
+  if(!CONFIGURED){render();return;}
+  sb.auth.onAuthStateChange((ev,session)=>{
+    // Do not await Supabase calls inside this callback; defer them.
+    if(ev==='SIGNED_OUT')setTimeout(()=>enter(null),0);
+    else if(ev==='SIGNED_IN'&&(!S.user||S.user.id!==session.user.id))setTimeout(()=>enter(session),0);
+  });
+  const r=await sb.auth.getSession();
+  await enter(r.data.session);
+})();
+
+</script>
+</body>
+</html>
