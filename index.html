@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shah Malik Welfare</title>
+<meta name="theme-color" content="#123768">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shah Malik">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
 /* Layout: one calm ledger page. Header + tabs, then a summary strip, tiles, a monthly bar chart, and an admin grid of members x 12 months. */
@@ -136,71 +141,111 @@ header.top .right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .login .msg.err{color:var(--due)} .login .msg.okm{color:var(--paid)}
 /* Shah Malik welfare dashboard theme */
 :root{
-  --bg:#09172f; --surface:#102746; --ink:#f4f7ff; --muted:#98a8bd; --line:#29415d;
-  --accent:#ff9800; --accent-ink:#1a1200; --accent-soft:#172d49;
-  --paid:#3ae2ac; --paid-bg:#123b3a; --due:#ff6f7b; --due-bg:#482531; --part:#ffc15d; --part-bg:#493718;
-  --soon-bg:#172f4d; color-scheme:dark;
+  --bg:#f1f4f9; --surface:#ffffff; --ink:#1a2740; --muted:#718096; --line:#e4e9f1; --line-strong:#cbd5e1;
+  --accent:#2453c3; --accent-ink:#ffffff; --accent-soft:#eaf0ff;
+  --paid:#00a878; --paid-bg:#e5f8f1; --due:#ed354b; --due-bg:#fff0f1; --part:#c58100; --part-bg:#fff5da;
+  --soon-bg:#edf2f8; color-scheme:light;
 }
-body{min-height:100vh;padding:0;background:
-  radial-gradient(900px 420px at 105% 0%,rgba(37,87,154,.32),transparent 55%),
-  radial-gradient(700px 360px at -12% 115%,rgba(20,84,150,.18),transparent 58%),
-  linear-gradient(135deg,#09172f 0%,#0d2040 100%)}
+body{min-height:100vh;padding:0;background:#f1f4f9;color:#1a2740}
 .wrap{max-width:1068px;padding:24px 16px 42px;gap:14px}
-header.top{min-height:98px;align-items:center;border-bottom:1px solid rgba(117,150,190,.12);padding-bottom:12px}
+#app{display:flex;flex-direction:column;gap:16px;min-width:0}
+header.top{min-height:98px;align-items:center;border:1px solid #183768;border-radius:16px;padding:14px 20px 14px;background:linear-gradient(110deg,#171b3b,#0d3768);box-shadow:0 12px 28px rgba(20,39,75,.18)}
+header.top h1{color:#ffffff}
 header.top>div:first-child{display:flex;align-items:center;gap:10px}
 .brand h1,.brand-logo{height:82px}
 .brand-logo{width:154px;max-height:82px;object-fit:contain}
-header.top .sub{margin:0 0 0 2px;color:#a8b6c8;font-size:.82rem}
-.yearbox{border:1px solid #2a4a6b;background:rgba(18,43,74,.78);border-radius:7px;padding:3px 7px}
-.yearbox select{border:0;background:transparent;color:#eef5ff;height:34px;min-height:34px;padding:4px 26px 4px 8px}
+header.top .sub{margin:0 0 0 2px;color:#c5d0e0;font-size:.82rem}
+.yearbox{border:1px solid #53698b;background:rgba(255,255,255,.1);border-radius:7px;padding:3px 7px}
+.yearbox select{border:0;background:transparent;color:#ffffff;height:34px;min-height:34px;padding:4px 26px 4px 8px}
 .yearbox .label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-#signout{border-color:#ff9c18;color:#ff9c18;background:transparent;border-radius:7px}
-#signout:hover{background:#ff9c18;color:#1a1200}
-nav.tabs{border-bottom:1px solid #29415d;gap:8px;margin-top:-2px}
-nav.tabs a{height:50px;display:inline-flex;align-items:center;padding:0 18px;border:0;border-radius:10px 10px 0 0;color:#aebbd0;font-size:.95rem}
-nav.tabs a[aria-current=page]{color:#fff;background:linear-gradient(135deg,#f69a0a,#ffb11b);box-shadow:0 8px 22px rgba(255,152,0,.12)}
+header.top #signout{border-color:#7188aa;color:#ffffff;background:rgba(255,255,255,.1);border-radius:7px}
+header.top #signout:hover{background:#ffffff;color:#163768}
+nav.tabs{border-bottom:1px solid #dfe5ee;gap:8px;margin-top:-2px}
+nav.tabs a{height:50px;display:inline-flex;align-items:center;padding:0 18px;border:0;border-radius:10px 10px 0 0;color:#53627b;font-size:.95rem}
+nav.tabs a[aria-current=page]{color:#ffffff;background:linear-gradient(135deg,#1464c9,#0b8fc1);box-shadow:0 8px 18px rgba(21,101,190,.18)}
 .formula,.tiles,.card{position:relative}
 .formula{border:0;gap:16px;overflow:visible}
-.formula>div,.tile{border:1px solid rgba(138,173,215,.18);background:
-  radial-gradient(240px 140px at 100% 100%,rgba(255,167,50,.16),transparent 58%),
-  linear-gradient(135deg,rgba(35,51,72,.95),rgba(18,49,86,.95));border-radius:12px;min-height:102px}
-.formula>div+div{border-left:1px solid rgba(138,173,215,.18)}
-.formula .big,.tile .num{color:#fff}
-.formula .op,.tile .note,.formula .label,.tile .label{color:#aabbd0}
-.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+.formula>div,.tile{position:relative;border:1px solid #edf0f5;border-left:4px solid #00c997;background:#ffffff;border-radius:12px;min-height:102px;box-shadow:0 7px 20px rgba(31,48,78,.08);overflow:hidden}
+.formula>div+div{border-left:4px solid #168ed0}
+.formula>div:nth-child(3){border-left-color:#6957df}
+.formula>div::after,.tile::after{content:"";position:absolute;right:-18px;top:-28px;width:78px;height:78px;border-radius:50%;background:rgba(0,201,151,.1);pointer-events:none}
+.formula>div:nth-child(2)::after{background:rgba(19,155,220,.1)}
+.formula>div:nth-child(3)::after{background:rgba(113,81,226,.1)}
+.tile.bad::after{background:rgba(237,53,75,.08)}
+.formula>div>*,.tile>*{position:relative;z-index:1}
+.formula .big,.tile .num{color:#25364f}
+.formula .op,.tile .note,.formula .label,.tile .label{color:#718096}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:0}
 .tile{min-height:98px;padding:15px 16px}
-.tile.good{background:radial-gradient(180px 100px at 100% 100%,rgba(45,196,160,.22),transparent 65%),linear-gradient(135deg,#163447,#153150)}
-.tile.bad{background:radial-gradient(180px 100px at 100% 100%,rgba(255,84,103,.18),transparent 65%),linear-gradient(135deg,#30243b,#172b48)}
-.tile.good .num{color:#40dfa8}.tile.bad .num{color:#ff6978}
-.card{border:1px solid rgba(115,156,205,.22);background:linear-gradient(145deg,rgba(29,59,91,.95),rgba(13,31,57,.98));border-radius:12px}
-.card h2{color:#fff}
-.gridwrap{border:1px solid #2b4967}
-.gridwrap,.gridwrap table{background:#10243e}
-.reg th.nm,.reg td.nm,.reg tfoot td{background:#10243e;color:#c7d3e3}
-.chart .grid{stroke:#294663}.chart text{fill:#aebbd0}.chart .exp{fill:#18314f}.chart .col{fill:#4da3df}
-.row{border-top-color:#29415d}
-.banner,.ledger .lm,.entry{background:#17314f;border-color:#294865}
-.banner.bad{background:#482531}.banner.good{background:#123b3a}
-.empty{color:#98a8bd}.empty b{color:#fff}
-.mgr input,.field input,.field select,.login input,select,input[type=text],input[type=number]{background:#0d2038;border-color:#35516e;color:#eef5ff}
-button{background:#17324f;border-color:#3c5a78;color:#eef5ff}
-button.primary{background:#f79a09;border-color:#f79a09;color:#171100}
-.pill.paid{background:#123b3a;color:#3ae2ac}.pill.due{background:#482531;color:#ff7a84}
-.pill.part{background:#493718;color:#ffc15d}.pill.soon{background:#1b3553;color:#aebbd0}
+.tile.good{border-left-color:#00c997;background:#ffffff}
+.tile.bad{border-left-color:#ff354b;background:#ffffff}
+.tile:nth-child(3){border-left-color:#f2a20c}
+.tile:nth-child(4){border-left-color:#2679db}
+.tile.good .num{color:#00a878}.tile.bad .num{color:#ed354b}
+.card{border:1px solid #e8edf4;background:#ffffff;border-radius:14px;box-shadow:0 7px 22px rgba(31,48,78,.08)}
+.card h2{color:#1f2e47}
+.gridwrap{border:1px solid #dfe6ef}
+.gridwrap,.gridwrap table{background:#ffffff}
+.reg th.nm,.reg td.nm,.reg tfoot td{background:#f7f9fc;color:#24354e}
+.chart .grid{stroke:#e2e8f0}.chart text{fill:#718096}.chart .exp{fill:#edf2f8;stroke:#dbe3ec}.chart .col{fill:#167de2}
+.row{border-top-color:#e4e9f1}
+.banner,.ledger .lm,.entry{background:#f7f9fc;border-color:#e1e7ef}
+.banner.bad{background:#fff0f1;color:#d92d43}.banner.good{background:#e5f8f1;color:#00845f}
+.empty{color:#718096}.empty b{color:#1f2e47}
+.mgr input,.field input,.field select,.login input,select,input[type=text],input[type=number]{background:#ffffff;border-color:#cbd5e1;color:#24354e}
+button{background:#ffffff;border-color:#cbd5e1;color:#24354e}
+button.primary{background:#185fc2;border-color:#185fc2;color:#ffffff}
+.pill.paid{background:#e5f8f1;color:#00845f}.pill.due{background:#fff0f1;color:#d92d43}
+.pill.part{background:#fff5da;color:#a86b00}.pill.soon{background:#edf2f8;color:#718096}
 .payment-box{display:flex;align-items:center;gap:18px;margin-top:12px}
 .payment-box img{width:150px;height:150px;object-fit:contain;border-radius:10px;background:#fff;padding:8px;border:1px solid #345170}
 .payment-details{display:flex;flex-direction:column;gap:6px}
-.payment-details strong{font-size:1.05rem;color:#fff}
+.payment-details strong{font-size:1.05rem;color:#1f2e47}
+.report-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.report-controls .field{flex:1 1 200px}
+.report-controls button{flex:0 0 auto}
 @media (max-width:800px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.formula{gap:8px}}
 @media (max-width:640px){
+  body{font-size:14px}
+  .wrap{padding:12px 10px 28px;gap:12px}
+  header.top{min-height:0;gap:10px;padding-bottom:10px}
+  header.top>div:first-child{min-width:0;flex-wrap:wrap}
+  .brand-logo{width:120px;height:66px;max-height:66px}
+  header.top .sub{font-size:.76rem}
+  header.top .right{gap:6px}
+  .yearbox{padding:2px 4px}
+  .yearbox select{padding-inline:4px}
+  nav.tabs{gap:2px}
+  nav.tabs a{height:44px;padding:0 12px;font-size:.88rem}
+  .card{padding:14px}
+  .tiles{gap:10px}
+  .tile{min-height:88px;padding:12px}
+  .tile .num{font-size:1.35rem}
+  .formula{gap:10px}
+  .formula>div{padding:14px}
+  .report-controls{align-items:stretch}
+  .report-controls .field,.report-controls button{flex:1 1 100%;width:100%}
+  .payment-box{align-items:flex-start;gap:12px}
+  .payment-box img{width:112px;height:112px}
+  .payment-details{min-width:0;overflow-wrap:anywhere}
+  .ledger{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+  .lm{padding:10px}
+  .gridwrap{max-width:100%}
   .formula{grid-template-columns:1fr}
-  .formula>div+div{border-left:0;border-top:1px solid var(--line)}
+  .formula>div+div{border-left:1px solid rgba(138,173,215,.18)}
   .row{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
   .row .mo{grid-column:1 / -1;grid-row:2}
   .mgr .mrow{grid-template-columns:minmax(0,1fr) auto}
   .mgr .idx{display:none}
   .mgr .mrow input:nth-of-type(n+2){grid-column:1 / -1}
   h1{font-size:1.4rem}
+}
+@media (max-width:420px){
+  .tiles{grid-template-columns:1fr}
+  .brand-logo{width:102px;height:58px;max-height:58px}
+  .payment-box{flex-direction:column}
+  .payment-box img{width:132px;height:132px}
+  .reg th.nm,.reg td.nm{min-width:120px;max-width:140px;padding-inline:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -286,6 +331,48 @@ function stats(y){
   const expectedSoFar=n*fee*cm, tm=Math.max(1,cm);
   return{n,fee,cm,tm,col,exp,rows,collected,dues,monthly:n*fee,yearly:n*fee*12,expectedSoFar,
     rate:expectedSoFar>0?Math.min(100,Math.round(((expectedSoFar-dues)/expectedSoFar)*100)):0,thisCol:col[tm-1],thisExp:n*fee};
+}
+function csvCell(value){
+  let text=String(value==null?'':value);
+  if(/^[\t\r ]*[=+\-@]/.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function downloadCsv(filename,rows){
+  const content='\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+  const link=h('a',{href:url,download:filename});
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadMonthlyReport(y,m){
+  const st=stats(y),monthRows=[];
+  let collected=0,appliedTotal=0,dueTotal=0;
+  for(const mem of S.members){
+    const received=paidOf(mem.id,y,m),applied=allocationOf(mem.id,y,st.fee,st.cm)[m-1];
+    const due=m<=st.cm?Math.max(0,st.fee-applied):0;
+    const status=m>st.cm?'Upcoming':(due===0?'Paid':(applied>0?'Partially paid':'Due'));
+    collected+=received;appliedTotal+=applied;dueTotal+=due;
+    monthRows.push([mem.name,y,FULLM[m-1],st.fee,received,applied,due,status]);
+  }
+  downloadCsv('fee-report-'+y+'-'+String(m).padStart(2,'0')+'.csv',[
+    ['Member','Year','Month','Monthly fee (Rs)','Payment received (Rs)','Fee applied (Rs)','Due (Rs)','Status'],
+    ...monthRows,
+    ['TOTAL',y,FULLM[m-1],m<=st.cm?st.fee*st.n:0,collected,appliedTotal,dueTotal,'']
+  ]);
+}
+function downloadYearlyReport(y){
+  const st=stats(y),totals=Array(12).fill(0);
+  const rows=S.members.map(mem=>{
+    const monthly=Array.from({length:12},(_,i)=>paidOf(mem.id,y,i+1));
+    monthly.forEach((amount,i)=>{totals[i]+=amount;});
+    const memberStats=st.rows.find(row=>row.mem.id===mem.id);
+    return[mem.name,...monthly,monthly.reduce((sum,amount)=>sum+amount,0),memberStats?memberStats.dues:0];
+  });
+  downloadCsv('yearly-fee-report-'+y+'.csv',[
+    ['Member',...FULLM.map(month=>month+' received (Rs)'),'Total collected (Rs)','Total due (Rs)'],
+    ...rows,
+    ['TOTAL',...totals,st.collected,st.dues]
+  ]);
 }
 
 /* ---------- data (Supabase) ---------- */
@@ -394,6 +481,14 @@ function dashboardView(st){
   out.push(h('section',{class:'card'},h('h2',{},'Collection by month'),chartHost,
     h('div',{class:'legend'},h('span',{},h('i',{class:'sw',style:'background:var(--accent)'}),'Collected'),h('span',{},h('i',{class:'sw',style:'background:var(--soon-bg)'}),'Expected (fee × members)'))));
   if(S.isAdmin){
+    const reportMonth=h('select',{id:'reportmonth','aria-label':'Report month'},
+      FULLM.map((name,i)=>h('option',{value:String(i+1),selected:i+1===NOWM},name)));
+    out.push(h('section',{class:'card'},h('h2',{},'Download reports'),
+      h('div',{class:'report-controls'},
+        h('div',{class:'field'},h('label',{for:'reportmonth'},'Monthly report'),reportMonth),
+        h('button',{onclick:()=>downloadMonthlyReport(y,Number(reportMonth.value))},'Download monthly CSV'),
+        h('button',{class:'primary',onclick:()=>downloadYearlyReport(y)},'Download yearly CSV')),
+      h('p',{class:'muted',style:'margin:10px 0 0'},'Reports include each member, payments received, total collected and dues for '+y+'.')));
     const dl=st.rows.filter(r=>r.dues>0).sort((a,b)=>b.dues-a.dues);
     const body=dl.length?h('div',{class:'rows'},dl.map(r=>h('div',{class:'row'},
       h('span',{class:'nm'},r.mem.name),
@@ -607,6 +702,14 @@ document.getElementById('signout').addEventListener('click',()=>{sb.auth.signOut
   const r=await sb.auth.getSession();
   await enter(r.data.session);
 })();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(error=>{
+      console.error('PWA service worker registration failed:',error);
+    });
+  });
+}
 
 </script>
 </body>
